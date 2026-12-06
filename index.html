@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>يومية السنتر</title>
 <meta name="theme-color" content="#3f4a45">
+<link rel="icon" type="image/png" sizes="512x512" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="يومية السنتر">
@@ -17,7 +19,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#141311;--card:#1c1b19;--ink:#ece9e4;--mut:#a39e96;--line:#2f2d29;--acc:#9fb5aa;--acc2:#252b28;--cash:#6fbf97;--cash2:#18261f;--voda:#f0a074;--voda2:#2c1d14;--on:#141311;--sh:none;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#141311;--card:#1c1b19;--ink:#ece9e4;--mut:#a39e96;--line:#2f2d29;--acc:#9fb5aa;--acc2:#252b28;--cash:#6fbf97;--cash2:#18261f;--voda:#f0a074;--voda2:#2c1d14;--on:#141311;--sh:none;color-scheme:dark}
 :root[data-theme=light]{color-scheme:light}
-.ro .dock,.ro .got,.ro #imp,.ro #save,.ro #del,.ro #more,.ro #moreA,.ro #areaRows button,.ro #exps button,.ro #recs button{display:none!important}
+.ro .dock,.ro .got,.ro #imp,.ro #save,.ro #del,.ro #eList button,.ro #aListBox button,.ro #recs button{display:none!important}
 .ro dialog input:disabled{opacity:1;-webkit-text-fill-color:var(--ink)}
 #vlist{display:flex;flex-direction:column;gap:6px;margin-top:8px}#vlist div{display:flex;justify-content:space-between;align-items:center;gap:8px;direction:ltr}
 .tgl{position:absolute;top:14px;left:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;padding:0}
@@ -121,17 +123,13 @@ tfoot td{font-weight:700;font-size:14px;border:0}
 <div class="safe"><h2 style="margin-top:0">نسخة احتياطية</h2><p id="bkInfo"></p><div class="acts"><button id="exp">نزّل نسخة احتياطية</button><button id="imp">استرجع من نسخة</button><button id="vbtn" hidden>المشاهدين</button><button id="out" class="danger" hidden>خروج</button></div><input type="file" id="file" accept="application/json,.json" hidden></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<nav class="dock"><button class="primary" id="addDay">+ سجل يومية</button><button id="addExp">− سجل صادر</button></nav>
+<nav class="dock"><button class="primary" id="addDay">+ سجل يومية</button><button id="addExp">− سجل صادر</button><button id="addArea">+ سجل مناطق</button></nav>
 
 <dialog id="dayDlg" dir="rtl"><form id="dayForm" novalidate><div class="sheet">
   <strong id="dTitle">يومية</strong>
   <label for="date">التاريخ</label><input type="date" id="date">
   <label for="total">دخل السنتر (شامل فودافون كاش)</label><input id="total" inputmode="decimal" placeholder="0">
   <label for="vin">منها فودافون كاش (السنتر)</label><input id="vin" inputmode="decimal" placeholder="0">
-  <label id="lblA">دخل المناطق (لو فيه دخل النهارده)</label><div id="areaRows" role="group" aria-labelledby="lblA"></div>
-  <button type="button" id="moreA" style="margin-top:8px">+ بند دخل مناطق</button>
-  <label id="lblE">الصادر</label><div id="exps" role="group" aria-labelledby="lblE"></div>
-  <button type="button" id="more" style="margin-top:8px">+ بند صادر</button>
   <label for="note">ملاحظة (اختياري)</label><input id="note" maxlength="500">
   <div class="live" id="live"></div>
   <div id="recs"></div>
@@ -144,6 +142,28 @@ tfoot td{font-weight:700;font-size:14px;border:0}
   <label for="ramt">المبلغ اللي استلمته</label><input id="ramt" inputmode="decimal">
   <div class="err" id="rerr" role="alert"></div>
   </div><div class="foot"><div class="acts"><button class="got">أكد الاستلام</button><button type="button" data-close>إلغاء</button></div></div>
+</form></dialog>
+
+<dialog id="expDlg" dir="rtl"><form id="expForm" novalidate><div class="sheet">
+  <strong id="eTitle">سجل صادر</strong>
+  <label for="edate">التاريخ</label><input type="date" id="edate">
+  <label for="eamt">المبلغ</label><input id="eamt" inputmode="decimal" placeholder="0">
+  <label for="elbl">صرفته في إيه</label><input id="elbl" maxlength="200">
+  <label for="efrom">منين</label><select id="efrom"><option value="cash">من النقدي</option><option value="voda">من فودافون كاش</option></select>
+  <label>المسجل في اليوم ده</label><div id="eList" role="group"></div>
+  <div class="err" id="eerr" role="alert"></div>
+  </div><div class="foot"><div class="acts"><button class="primary" id="esave">احفظ وأضف تاني</button><button type="button" data-close>خلصت</button></div></div>
+</form></dialog>
+
+<dialog id="areaDlg" dir="rtl"><form id="areaForm" novalidate><div class="sheet">
+  <strong id="aTitle">دخل المناطق</strong>
+  <label for="adate">التاريخ</label><input type="date" id="adate">
+  <label for="aamt">دخل المناطق</label><input id="aamt" inputmode="decimal" placeholder="0">
+  <label for="avoda">منها فودافون كاش</label><input id="avoda" inputmode="decimal" placeholder="0">
+  <label for="anote">ملاحظة (اختياري)</label><input id="anote" maxlength="200">
+  <label>المسجل في اليوم ده</label><div id="aListBox" role="group"></div>
+  <div class="err" id="aerr" role="alert"></div>
+  </div><div class="foot"><div class="acts"><button class="primary" id="asave">احفظ وأضف تاني</button><button type="button" data-close>خلصت</button></div></div>
 </form></dialog>
 
 <dialog id="vDlg" dir="rtl"><div class="sheet">
@@ -217,25 +237,48 @@ function render(){
   if(!m.length)list.append(el('div','empty','لسه مفيش أيام في الشهر ده. دوس «سجل يومية» وابدأ.'));
 }
 
-function expRow(e={}){
-  const row=el('div','exp'),a=el('input'),l=el('input'),s=el('select'),x=el('button',null,'شيل البند');
-  a.inputMode='decimal';a.placeholder='المبلغ';a.value=e.amount||'';l.maxLength=200;l.placeholder='صرفته في إيه';l.value=e.label||'';
-  s.add(new Option('من النقدي','cash'));s.add(new Option('من فودافون كاش','voda'));s.value=e.from||'cash';x.type='button';
-  const n=++expN;a.id='ea'+n;l.id='el'+n;s.id='es'+n;
-  x.onclick=()=>{row.remove();live()};row.append(a,l,s,x);$('exps').append(row);
-}
-function areaRow(e={}){
-  const row=el('div','exp'),a=el('input'),v=el('input'),l=el('input'),x=el('button',null,'شيل البند');
-  a.inputMode='decimal';a.placeholder='دخل المناطق';a.value=e.amount||'';v.inputMode='decimal';v.placeholder='منها فودافون كاش';v.value=e.voda||'';
-  l.maxLength=200;l.placeholder='ملاحظة (اختياري)';l.value=e.label||'';l.style.gridColumn='1/-1';x.type='button';
-  x.onclick=()=>{row.remove();live()};row.append(a,v,l,x);$('areaRows').append(row);
-}
 let received=[],expN=0,baseRev=0,recDoc=null;
+const blankDay=date=>({date,total:0,voda:0,expenses:[],areas:[],received:[],note:''});
+function recalcAreas(base,areas){
+  const old=aList(base),at=r2(sum(areas)),av=r2(sum(areas,e=>e.voda));
+  const center=r2((base.total||0)-sum(old)),vin=r2((base.voda||0)-sum(old,e=>e.voda));
+  return {...base,areas,total:r2(center+at),voda:r2(vin+av)};
+}
+let qDate='';
+async function saveQuick(date,doc,errEl){
+  if(busy)return false;busy=true;let ok=false;
+  try{await write(date,doc,days.has(date)?(days.get(date).rev||0):0);ok=true}
+  catch(e){
+    if(e&&e.message==='conflict'){try{await pull()}catch(x){}gen++;render();errEl.textContent='اليوم ده اتعدل من جهاز تاني. حدّثت البيانات، جرب تاني.'}
+    else errEl.textContent=col?'الحفظ فشل. اتأكد من النت وجرب تاني.':'الحفظ على الجهاز فشل (الذاكرة ممكن تكون مليانة).';
+  }
+  busy=false;return ok;
+}
+function drawQList(kind){
+  const box=$(kind==='exp'?'eList':'aListBox');box.replaceChildren();
+  const d=days.get(qDate),arr=!d?[]:(kind==='exp'?(d.expenses||[]):aList(d));
+  if(!arr.length){box.append(el('small',null,'لسه مفيش حاجة مسجلة في اليوم ده'));return}
+  arr.forEach((it,i)=>{
+    const row=el('div','row');row.style.marginTop='8px';const x=el('button',null,'شيل');x.type='button';
+    x.onclick=async()=>{const b=days.get(qDate);if(!b||busy)return;
+      const doc=kind==='exp'?{...b,areas:aList(b),expenses:(b.expenses||[]).filter((_,j)=>j!==i)}:recalcAreas(b,aList(b).filter((_,j)=>j!==i));
+      const pe=problem(doc);if(pe){$(kind==='exp'?'eerr':'aerr').textContent=pe;return}
+      if(await saveQuick(qDate,doc,$(kind==='exp'?'eerr':'aerr')))drawQList(kind)};
+    row.append(line([money(it.amount),' · ',it.label||'بدون ملاحظة']),x);box.append(row)});
+}
+async function openQuick(kind,date){
+  if(!ready||opening)return;
+  opening=true;try{await fresh_()}finally{opening=false}
+  if(ro){toast('عرض فقط، مش مسموح بالتعديل');return}
+  qDate=date;
+  if(kind==='exp'){$('edate').value=date;$('eamt').value='';$('elbl').value='';$('efrom').value='cash';$('eerr').textContent='';$('eTitle').textContent='سجل صادر · '+nice(date);drawQList('exp');$('expDlg').showModal();$('eamt').focus()}
+  else{$('adate').value=date;$('aamt').value='';$('avoda').value='';$('anote').value='';$('aerr').textContent='';$('aTitle').textContent='دخل المناطق · '+nice(date);drawQList('area');$('areaDlg').showModal();$('aamt').focus()}
+}
 function read(){
-  const expenses=[...$('exps').children].map(r=>{const [a,l,s]=r.children;return{amount:num(a.value),label:l.value.trim(),from:s.value}}).filter(e=>!(e.amount===0&&!e.label));
-  const areas=[...$('areaRows').children].map(r=>{const [a,v,l]=r.children;return{amount:num(a.value),voda:num(v.value),label:l.value.trim()}}).filter(e=>!(e.amount===0&&e.voda===0&&!e.label));
-  const ct=num($('total').value),cv=num($('vin').value),at=r2(sum(areas)),av=r2(sum(areas,e=>e.voda));
-  return {date:$('date').value,total:r2(ct+at),voda:r2(cv+av),areas,expenses,received,note:$('note').value.trim()};
+  const base=(editing&&days.get(editing))||{};
+  const ct=num($('total').value),cv=num($('vin').value),areas=aList(base);
+  return {date:$('date').value,total:r2(ct+sum(areas)),voda:r2(cv+sum(areas,e=>e.voda)),areas,
+    expenses:base.expenses||[],received:base.received||[],note:$('note').value.trim()};
 }
 function problem(d){
   const big=[d.total,d.voda,...d.areas.flatMap(e=>[e.amount,e.voda]),...d.expenses.map(e=>e.amount)];
@@ -262,14 +305,15 @@ function drawRecs(){
     row.append(line(['استلمت ',money(r.amount),' يوم ',r.date]),x);return row}));
 }
 function load(date){
-  expN=0;editing=days.has(date)?date:null;baseRev=editing?(days.get(date).rev||0):0;const d=days.get(date)||{date,total:0,voda:0,expenses:[],received:[],note:''};
-  $('date').value=date;const al=aList(d);$('total').value=r2(d.total-sum(al))||'';$('vin').value=r2(d.voda-sum(al,e=>e.voda))||'';$('areaRows').replaceChildren();al.forEach(areaRow);$('note').value=d.note||'';
-  received=[...(d.received||[])];$('exps').replaceChildren();(d.expenses||[]).forEach(expRow);
+  expN=0;editing=days.has(date)?date:null;baseRev=editing?(days.get(date).rev||0):0;
+  const d=days.get(date)||blankDay(date);
+  $('date').value=date;$('total').value=r2(d.total-aT(d))||'';$('vin').value=r2(d.voda-sum(aList(d),e=>e.voda))||'';$('note').value=d.note||'';
+  received=[...(d.received||[])];
   $('dTitle').textContent=editing?'تعديل يوم مسجل':'يوم جديد';$('del').hidden=!editing;$('del').textContent='امسح اليوم';sure=false;$('err').textContent='';drawRecs();live();
 }
 async function fresh_(){if(col&&!busy){const tm=setTimeout(()=>toast('بحدّث البيانات…'),700);try{await Promise.race([pull().then(render),new Promise(r=>setTimeout(r,4000))])}catch(e){}clearTimeout(tm);if($('toast').textContent==='بحدّث البيانات…')$('toast').classList.remove('show')}}
 let opening=false;
-async function openDay(date,expense){if(!ready||opening)return;opening=true;try{await fresh_()}finally{opening=false}if(ro&&!days.has(date))return;load(date);document.querySelectorAll('#dayDlg input,#dayDlg select').forEach(i=>i.disabled=ro);if(ro){$('dTitle').textContent='عرض فقط';$('dayDlg').showModal();return}if(expense)expRow();$('dayDlg').showModal();if(!editing)$(expense?'ea1':'total').focus()}
+async function openDay(date){if(!ready||opening)return;opening=true;try{await fresh_()}finally{opening=false}if(ro&&!days.has(date))return;load(date);document.querySelectorAll('#dayDlg input,#dayDlg select').forEach(i=>i.disabled=ro);if(ro){$('dTitle').textContent='عرض فقط';$('dayDlg').showModal();return}$('dayDlg').showModal();if(!editing)$('total').focus()}
 async function openRec(date){if(ro||opening)return;opening=true;try{await fresh_()}finally{opening=false}if(!days.has(date))return;recDate=date;recDoc=days.get(date);baseRev=recDoc.rev||0;const p=calc(days.get(date)).pend;$('rTitle').textContent='فودافون كاش · '+nice(date);$('ramt').value=p;$('rerr').textContent='';$('recDlg').showModal()}
 
 async function write(date,doc,base){
@@ -301,9 +345,29 @@ $('recForm').onsubmit=e=>{e.preventDefault();const d=recDoc,a=num($('ramt').valu
   if(!(a>0)||a>calc(d).pend){$('rerr').textContent='اكتب مبلغ أكبر من صفر ومش أكتر من المتعلق';return}
   commit(recDate,{...d,received:[...(d.received||[]),{amount:a,date:today()}]},$('recDlg'),$('rerr'),'اتسجل الاستلام ✓',baseRev)};
 $('addDay').onclick=()=>openDay(today());
-$('addExp').onclick=()=>openDay(today(),true);
-$('more').onclick=()=>expRow();
-$('moreA').onclick=()=>areaRow();
+$('addExp').onclick=()=>openQuick('exp',today());
+$('addArea').onclick=()=>openQuick('area',today());
+$('edate').onchange=()=>{qDate=$('edate').value;drawQList('exp')};
+$('adate').onchange=()=>{qDate=$('adate').value;drawQList('area')};
+$('expForm').onsubmit=async e=>{e.preventDefault();
+  const a=num($('eamt').value);
+  if(!(a>0)){$('eerr').textContent='اكتب مبلغ أكبر من صفر';return}
+  if(a>MAXN){$('eerr').textContent='المبلغ كبير أوي';return}
+  qDate=$('edate').value;
+  const base=days.get(qDate)||blankDay(qDate);
+  const doc={...base,date:qDate,areas:aList(base),expenses:[...(base.expenses||[]),{amount:a,label:$('elbl').value.trim(),from:$('efrom').value}]};
+  const p=problem(doc);if(p){$('eerr').textContent=p;return}
+  if(await saveQuick(qDate,doc,$('eerr'))){toast('اتسجل ✓');$('eamt').value='';$('elbl').value='';$('eamt').focus();drawQList('exp')}};
+$('areaForm').onsubmit=async e=>{e.preventDefault();
+  const a=num($('aamt').value),v=num($('avoda').value);
+  if(!(a>0)){$('aerr').textContent='اكتب مبلغ أكبر من صفر';return}
+  if(a>MAXN||v>MAXN){$('aerr').textContent='المبلغ كبير أوي';return}
+  if(v>a){$('aerr').textContent='فودافون أكبر من مبلغ البند';return}
+  qDate=$('adate').value;
+  const base=days.get(qDate)||blankDay(qDate);
+  const doc=recalcAreas({...base,date:qDate},[...aList(base),{amount:a,voda:v,label:$('anote').value.trim()}]);
+  const p=problem(doc);if(p){$('aerr').textContent=p;return}
+  if(await saveQuick(qDate,doc,$('aerr'))){toast('اتسجل ✓');$('aamt').value='';$('avoda').value='';$('anote').value='';$('aamt').focus();drawQList('area')}};
 $('date').onchange=()=>{if(!editing&&days.has($('date').value)){load($('date').value);toast('اليوم ده متسجل قبل كده، فتحته للتعديل')}};
 $('dayForm').oninput=live;
 document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input[inputmode=decimal]'))setTimeout(()=>e.target.select(),0)});
