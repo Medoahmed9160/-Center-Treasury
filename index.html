@@ -118,6 +118,20 @@ input,select{width:100%;font:500 17px 'IBM Plex Sans Arabic',Tahoma,sans-serif;p
 .exp button{grid-column:1/-1;background:transparent;color:var(--voda);min-height:36px;padding:4px}
 .live{margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--acc2);font-weight:600}
 .err{color:var(--voda);font-weight:600;min-height:1.6em;margin-top:8px}
+.tagh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 2px 8px}
+.tagh h2{margin:0}
+.tagh button{padding:8px 14px;min-height:38px;font-size:13px}
+.taghint{margin:0 2px 10px;font-size:12.5px;color:var(--mut)}
+.tagx{display:flex;align-items:center;gap:12px;background:var(--card);padding:12px 14px;border-radius:14px;box-shadow:var(--sh);border-inline-start:4px solid var(--acc);cursor:pointer}
+.tagx:active{opacity:.65}
+.tagx>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.tagx b{font-size:15px;font-weight:600}
+.tagx .am{font-family:'Alexandria',Tahoma,sans-serif;font-weight:800;font-size:18px;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.tagx.none{border-inline-start-color:var(--line)}
+.tagx.none b{color:var(--mut)}
+.tgmon{margin:16px 0 2px;font-size:12.5px;font-weight:600;color:var(--mut);display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.badge.tg{background:var(--acc2);color:var(--acc)}
+.ro #newTag,.ro #tgAdd,.ro #tgRename,.ro #tgDel,.ro #tgRenameSave{display:none!important}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .acts button{flex:1}
 #status{font-size:12px;color:var(--mut);margin-top:10px;text-align:center}
@@ -151,6 +165,9 @@ tfoot td{font-weight:700;font-size:14px;border:0}
   <h2>الخزنة على مدار الشهور</h2>
   <div class="tbl"><table><thead><tr><th>الشهر</th><th>يوميات</th><th>صادر</th><th>صافي</th></tr></thead><tbody id="months"></tbody><tfoot id="grand"></tfoot></table></div>
 
+  <div class="tagh"><h2>بنود الصادر</h2><button type="button" id="newTag">+ بند جديد</button></div>
+  <div class="taghint">إجمالي كل الفترة · دوس على أي بند تشوف مصاريفه</div>
+  <div class="tags" id="tagList"></div>
   <h2>سجل الأيام</h2>
   <div class="monthbar"><button id="prev" aria-label="الشهر اللي فات">→</button><strong id="month"></strong><button id="next" aria-label="الشهر الجاي">←</button></div>
   <div class="stats" id="msum"></div>
@@ -186,6 +203,7 @@ tfoot td{font-weight:700;font-size:14px;border:0}
   <label for="edate">التاريخ</label><input type="date" id="edate">
   <label for="eamt">المبلغ</label><input id="eamt" inputmode="decimal" placeholder="0">
   <label for="elbl">صرفته في إيه</label><input id="elbl" maxlength="200">
+  <label for="etag">البند (اختياري)</label><input id="etag" list="tagOpts" maxlength="60" placeholder="مثال: الحاج" autocomplete="off">
   <label for="efrom">منين</label><select id="efrom"><option value="cash">من النقدي</option><option value="voda">من فودافون كاش</option></select>
   <label>المسجل في اليوم ده</label><div id="eList" role="group"></div>
   <div class="err" id="eerr" role="alert"></div>
@@ -231,6 +249,7 @@ tfoot td{font-weight:700;font-size:14px;border:0}
   <strong id="iTitle">تعديل البند</strong>
   <label for="iamt">المبلغ</label><input id="iamt" inputmode="decimal" placeholder="0">
   <label for="ilbl" id="ilblLab">صرفته في إيه</label><input id="ilbl" maxlength="200">
+  <div id="itagWrap"><label for="itag">البند (اختياري)</label><input id="itag" list="tagOpts" maxlength="60" placeholder="مثال: الحاج" autocomplete="off"></div>
   <div id="ivodaWrap"><label for="ivoda">منها فودافون كاش</label><input id="ivoda" inputmode="decimal" placeholder="0"></div>
   <div id="ifromWrap"><label for="ifrom">منين</label><select id="ifrom"><option value="cash">من النقدي</option><option value="voda">من فودافون كاش</option></select></div>
   <div class="live" id="iLive"></div>
@@ -268,6 +287,27 @@ tfoot td{font-weight:700;font-size:14px;border:0}
   </div><div class="foot"><div class="acts"><button class="primary" id="signin">دخول</button><button type="button" id="signup">حساب جديد</button></div></div>
 </form></dialog>
 
+<dialog id="tagDlg" dir="rtl"><div class="sheet">
+  <strong id="tgTitle">البند</strong>
+  <div class="acinfo" id="tgInfo"></div>
+  <small id="tgSub"></small>
+  <div id="tgRows"></div>
+  <div class="err" id="tgErr" role="alert"></div>
+  <div id="tgRenameBox" hidden>
+    <label for="tgNewName">الاسم الجديد للبند</label><input id="tgNewName" maxlength="60" autocomplete="off">
+    <div class="acts2" style="margin-top:8px"><button class="primary" type="button" id="tgRenameSave">احفظ الاسم</button><button type="button" id="tgRenameCancel">إلغاء</button></div>
+  </div>
+  </div><div class="foot"><div class="stack"><button class="primary" type="button" id="tgAdd">+ سجل مصروف هنا</button><div class="acts2"><button type="button" id="tgRename">تغيير الاسم</button><button class="danger" type="button" id="tgDel">مسح البند</button></div><button type="button" data-close>قفل</button></div></div></dialog>
+
+<dialog id="newTagDlg" dir="rtl"><form id="newTagForm" novalidate><div class="sheet">
+  <strong>بند جديد</strong>
+  <p>اكتب اسم البند اللي عايز تتابع الصادر اللي خارج منه، زي «الحاج».</p>
+  <label for="ntag">اسم البند</label><input id="ntag" maxlength="60" placeholder="مثال: الحاج" autocomplete="off">
+  <div class="err" id="ntagErr" role="alert"></div>
+  </div><div class="foot"><div class="acts"><button class="primary" id="ntagSave">احفظ البند</button><button type="button" data-close>إلغاء</button></div></div></form></dialog>
+
+<datalist id="tagOpts"></datalist>
+
 <script>
 const $=id=>document.getElementById(id);
 const days=new Map();let ro=false,col=null,ready=false,month,editing=null,recDate=null,sure=false,busy=false;
@@ -292,6 +332,52 @@ const nice=s=>new Date(s+'T12:00').toLocaleDateString('ar-EG-u-nu-latn',{weekday
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 const money=n=>el('span','num',fmt(n));
 function line(parts){const s=el('span');s.append(...parts);return s}
+
+// ---- بنود الصادر ----
+const tagKey=s=>String(s==null?'':s).trim().replace(/\s+/g,' ').slice(0,60);
+const expTag=e=>tagKey(e&&e.tag);
+function tagStore(){try{const a=JSON.parse(localStorage.getItem('center-tags')||'[]');return Array.isArray(a)?a.map(tagKey).filter(Boolean):[]}catch(e){return[]}}
+function tagSave(list){try{localStorage.setItem('center-tags',JSON.stringify([...new Set((list||[]).map(tagKey).filter(Boolean))]))}catch(e){}}
+function tagAdd(n){n=tagKey(n);if(!n)return false;tagSave([...tagStore(),n]);return true}
+function tagNames(){
+  const set=new Set(tagStore());
+  days.forEach(d=>{if(!d)return;(d.expenses||[]).forEach(e=>{const t=expTag(e);if(t)set.add(t)})});
+  return [...set].sort((a,b)=>a.localeCompare(b,'ar'));
+}
+function tagStats(name){
+  const n=tagKey(name);let total=0,back=0,count=0,last='';const items=[];
+  days.forEach(d=>{if(!d||!d.date)return;(d.expenses||[]).forEach((e,i)=>{
+    if(expTag(e)!==n)return;
+    const amt=Number(e.amount)||0;
+    const rf=refList(e).map(x=>({amount:Number(x.amount)||0,date:x.date,from:x.from==='voda'?'voda':'cash',note:String(x.note||'').trim()}));
+    total+=amt;back+=sum(rf);count++;if(d.date>last)last=d.date;
+    items.push({date:d.date,amount:amt,label:String(e.label||'').trim(),voda:e.from==='voda',refunds:rf,i,tag:n})})});
+  items.sort((a,b)=>a.date===b.date?b.i-a.i:b.date.localeCompare(a.date));
+  return {name:n,total:r2(total),back:r2(back),net:r2(total-back),count,last,items};
+}
+const monthLabel=m=>new Date(m+'-15').toLocaleDateString('ar-EG-u-nu-latn',{month:'long',year:'numeric'});
+function drawTags(){
+  const dl=$('tagOpts');
+  if(dl)dl.replaceChildren(...tagNames().map(n=>{const o=document.createElement('option');o.value=n;return o}));
+  const box=$('tagList');if(!box)return;
+  box.replaceChildren();
+  const rows=tagNames().map(n=>({name:n,st:tagStats(n)}));
+  const un=tagStats('');
+  if(un.count)rows.push({name:'',st:un});
+  if(!rows.length){box.append(el('div','empty','لسه مفيش بنود. دوس «+ بند جديد» واكتب اسم زي «الحاج».'));return}
+  rows.forEach(r=>{
+    const card=el('div','tagx'+(r.name?'':' none')),info=el('div'),b=el('b',null,r.name||'بدون بند');
+    const bits=[fmt(r.st.count)+' مصروف'];
+    if(r.st.last)bits.push('آخر مرة '+nice(r.st.last));
+    if(r.st.back>0)bits.push('رجع '+fmt(r.st.back)+' · الباقي '+fmt(r.st.net));
+    info.append(b,el('small',null,bits.join(' · ')));
+    card.append(info,el('span','am',fmt(r.st.total)));
+    card.tabIndex=0;card.setAttribute('role','button');
+    card.setAttribute('aria-label',(r.name||'بدون بند')+' · '+fmt(r.st.total));
+    const go=()=>openTag(r.name);
+    card.onclick=go;card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
+    box.append(card)});
+}
 
 function render(){
   const all=[...days.values()].sort((a,b)=>b.date.localeCompare(a.date));
@@ -323,6 +409,7 @@ function render(){
     card.append(top,ch);if(d.note)card.append(el('small',null,d.note));
     card.onclick=()=>openDay(d.date);card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDay(d.date)}};list.append(card)});
   if(!m.length)list.append(el('div','empty','لسه مفيش أيام في الشهر ده. دوس «سجل يومية» وابدأ.'));
+  drawTags();
 }
 
 let received=[],expN=0,baseRev=0,recDoc=null;
@@ -354,12 +441,12 @@ function drawQList(kind){
       if(await saveQuick(qDate,doc,$(kind==='exp'?'eerr':'aerr')))drawQList(kind)};
     row.append(line([money(it.amount),' · ',it.label||'بدون ملاحظة']),x);box.append(row)});
 }
-async function openQuick(kind,date){
+async function openQuick(kind,date,tag){
   if(!ready||opening)return;
   opening=true;try{await fresh_()}finally{opening=false}
   if(ro){toast('عرض فقط، مش مسموح بالتعديل');return}
   qDate=date;
-  if(kind==='exp'){$('edate').value=date;$('eamt').value='';$('elbl').value='';$('efrom').value='cash';$('eerr').textContent='';$('eTitle').textContent='سجل صادر · '+nice(date);drawQList('exp');$('expDlg').showModal();$('eamt').focus()}
+  if(kind==='exp'){$('edate').value=date;$('eamt').value='';$('elbl').value='';$('etag').value=tagKey(tag);$('efrom').value='cash';$('eerr').textContent='';$('eTitle').textContent='سجل صادر · '+nice(date);drawQList('exp');$('expDlg').showModal();$('eamt').focus()}
   else{$('adate').value=date;$('aamt').value='';$('avoda').value='';$('anote').value='';$('aerr').textContent='';$('aTitle').textContent='دخل المناطق · '+nice(date);drawQList('area');$('areaDlg').showModal();$('aamt').focus()}
 }
 function read(){
@@ -452,7 +539,7 @@ function collect(kind,from,to){
     const arr=kind==='exp'?(d.expenses||[]):aList(d);
     (arr||[]).forEach((it,i)=>{if(!it)return;
       const rf=kind==='exp'?refList(it).map(x=>({amount:Number(x.amount)||0,date:x.date,from:x.from==='voda'?'voda':'cash',note:String(x.note||'').trim()})):[];
-      out.push({date:d.date,amount:Number(it.amount)||0,label:String(it.label||'').trim(),voda:kind==='exp'?it.from==='voda':!!(it.voda>0),refunds:rf,i})})});
+      out.push({date:d.date,amount:Number(it.amount)||0,label:String(it.label||'').trim(),voda:kind==='exp'?it.from==='voda':!!(it.voda>0),refunds:rf,tag:kind==='exp'?expTag(it):'',i})})});
   out.sort((a,b)=>a.date===b.date?a.i-b.i:b.date.localeCompare(a.date));
   return out;
 }
@@ -466,6 +553,7 @@ function drawList(){
     const row=el('div','lrow'),nm=el('div','nm'),hd=el('div');
     hd.append(el('span',null,r.label||(lKind==='exp'?'صادر من غير بيان':'من غير ملاحظة')));
     if(r.voda)hd.append(el('span','badge','فودافون'));
+    if(lKind==='exp'&&r.tag)hd.append(el('span','badge tg',r.tag));
     nm.append(hd,el('small',null,nice(r.date)));
     if(r.refunds&&r.refunds.length){
       const blk=el('div','lrefs');
@@ -518,6 +606,7 @@ function paintAct(){
   const box=$('acInfo'),hd=el('div','nm');
   hd.append(el('span',null,r.label||(acKind==='exp'?'صادر من غير بيان':'من غير ملاحظة')));
   if(r.voda)hd.append(el('span','badge','فودافون'));
+  if(acKind==='exp'){const t=expTag(r);if(t)hd.append(el('span','badge tg',t))}
   box.replaceChildren(hd,el('span','am num',fmt(r.amount)));
   const it=(d&&acKind==='exp')?((d.expenses||[])[r.i]||null):null;
   const rf=it?refList(it):[],back=sum(rf);
@@ -566,10 +655,13 @@ function rowOk(kind,r){
   const it=itemArr(kind,d)[r.i];if(!it)return false;
   return (Number(it.amount)||0)===r.amount&&String(it.label||'').trim()===r.label;
 }
-function expDoc(r,a,label,from){
+function expDoc(r,a,label,from,tag){
   const d=days.get(r.date);if(!d)return null;
   const arr=[...(d.expenses||[])];if(!arr[r.i])return null;
-  arr[r.i]={...arr[r.i],amount:a,label,from:from==='voda'?'voda':'cash'};
+  const o={...arr[r.i],amount:a,label,from:from==='voda'?'voda':'cash'};
+  const t=tagKey(tag);
+  if(t)o.tag=t;else delete o.tag;
+  arr[r.i]=o;
   return {...d,areas:aList(d),expenses:arr};
 }
 function areaDoc(r,a,v,label){
@@ -582,7 +674,7 @@ const emptyDoc=d=>!d.total&&!d.voda&&!aT(d)&&!(d.expenses||[]).length&&!(d.recei
 function itemDoc(){
   const r=editingItem;if(!r)return null;
   const a=num($('iamt').value);if(!(a>0)||a>MAXN)return null;
-  return acKind==='exp'?expDoc(r,a,$('ilbl').value.trim(),$('ifrom').value):areaDoc(r,a,num($('ivoda').value),$('ilbl').value.trim());
+  return acKind==='exp'?expDoc(r,a,$('ilbl').value.trim(),$('ifrom').value,$('itag').value):areaDoc(r,a,num($('ivoda').value),$('ilbl').value.trim());
 }
 function itemLive(){
   const box=$('iLive'),d=itemDoc();
@@ -602,6 +694,7 @@ $('acEdit').onclick=()=>{
   $('iamt').value=rawAmt(it.amount);
   $('ilbl').value=String(it.label||'');
   $('ivodaWrap').hidden=isExp;$('ifromWrap').hidden=!isExp;
+  $('itagWrap').hidden=!isExp;if(isExp)$('itag').value=expTag(it);
   if(isExp)$('ifrom').value=it.from==='voda'?'voda':'cash';
   else $('ivoda').value=(Number(it.voda)||0)?rawAmt(it.voda):'';
   $('iErr').textContent='';itemLive();
@@ -615,7 +708,7 @@ $('itemForm').onsubmit=async e=>{
   if(isNaN(a)||!(a>0)){$('iErr').textContent='اكتب مبلغ أكبر من صفر';return}
   if(a>MAXN){$('iErr').textContent='المبلغ كبير أوي';return}
   let doc;
-  if(acKind==='exp')doc=expDoc(r,a,$('ilbl').value.trim(),$('ifrom').value);
+  if(acKind==='exp')doc=expDoc(r,a,$('ilbl').value.trim(),$('ifrom').value,$('itag').value);
   else{const v=num($('ivoda').value);
     if(isNaN(v)||v<0){$('iErr').textContent='اكتب فودافون أرقام بس';return}
     if(v>a){$('iErr').textContent='فودافون البند أكبر من مبلغه';return}
@@ -651,7 +744,7 @@ $('acOpen').onclick=()=>{
   $('actDlg').close();$('listDlg').close();lBack=true;
   openDay(dt).then(()=>{if(!$('dayDlg').open)lBack=false});
 };
-$('actDlg').addEventListener('close',()=>{acSure=false;editingItem=null;refItem=null});
+$('actDlg').addEventListener('close',()=>{acSure=false;editingItem=null;refItem=null;if($('tagDlg')&&$('tagDlg').open)drawTag()});
 
 // ---- الفلوس اللي رجعت على بند صادر ----
 function refundDoc(){
@@ -714,9 +807,10 @@ $('expForm').onsubmit=async e=>{e.preventDefault();
   if(a>MAXN){$('eerr').textContent='المبلغ كبير أوي';return}
   qDate=$('edate').value;
   const base=days.get(qDate)||blankDay(qDate);
-  const doc={...base,date:qDate,areas:aList(base),expenses:[...(base.expenses||[]),{amount:a,label:$('elbl').value.trim(),from:$('efrom').value}]};
+  const tg=tagKey($('etag').value);
+  const doc={...base,date:qDate,areas:aList(base),expenses:[...(base.expenses||[]),{amount:a,label:$('elbl').value.trim(),from:$('efrom').value,...(tg?{tag:tg}:{})}]};
   const p=problem(doc);if(p){$('eerr').textContent=p;return}
-  if(await saveQuick(qDate,doc,$('eerr'))){toast('اتسجل ✓');$('eamt').value='';$('elbl').value='';$('eamt').focus();drawQList('exp')}};
+  if(await saveQuick(qDate,doc,$('eerr'))){if(tg)tagAdd(tg);toast('اتسجل ✓');$('eamt').value='';$('elbl').value='';$('eamt').focus();drawQList('exp');if($('tagDlg').open)drawTag()}};
 $('areaForm').onsubmit=async e=>{e.preventDefault();
   const a=num($('aamt').value),v=num($('avoda').value);
   if(!(a>0)){$('aerr').textContent='اكتب مبلغ أكبر من صفر';return}
@@ -734,6 +828,99 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('di
 const shift=n=>{const d=new Date(month+'-15T12:00Z');d.setUTCMonth(d.getUTCMonth()+n);month=d.toISOString().slice(0,7);render()};
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
 render();
+
+// ---- شاشة البند ----
+let tgName=null,tgSure=false,tgRen=false;
+function drawTag(){
+  if(tgName===null)return;
+  const st=tagStats(tgName),box=$('tgInfo');
+  $('tgTitle').textContent=st.name||'بدون بند';
+  box.replaceChildren(el('div','nm','إجمالي الصادر'),el('span','am',fmt(st.total)));
+  const sub=[fmt(st.count)+' مصروف'];
+  if(st.last)sub.push('آخر مرة '+nice(st.last));
+  if(st.back>0)sub.push('رجع '+fmt(st.back)+' · الباقي '+fmt(st.net));
+  $('tgSub').textContent=sub.join(' · ');
+  const rb=$('tgRows');rb.replaceChildren();
+  if(!st.items.length)rb.append(el('div','empty','مفيش مصاريف على البند ده لسه.'));
+  let cur='';
+  st.items.forEach(it=>{
+    const mk=it.date.slice(0,7);
+    if(mk!==cur){cur=mk;
+      const msum=r2(st.items.reduce((t,x)=>t+(x.date.slice(0,7)===mk?x.amount:0),0));
+      const h=el('div','tgmon');h.append(el('span',null,monthLabel(mk)),el('span','num',fmt(msum)));rb.append(h)}
+    const row=el('div','lrow'),nm=el('div','nm'),d=el('div');
+    d.append(el('span',null,it.label||'صادر من غير بيان'));
+    if(it.voda)d.append(el('span','badge','فودافون'));
+    nm.append(d,el('small',null,nice(it.date)));
+    if(it.refunds.length){
+      const blk=el('div','lrefs');
+      it.refunds.forEach(f=>{
+        const ln=el('div','rf');
+        ln.append(line(['رجع ',money(f.amount),' · ',(f.from==='voda'?'فودافون كاش':'نقدي'),' · ',nice(f.date)]));
+        if(f.note)ln.append(el('span',null,' · '+f.note));
+        blk.append(ln)});
+      nm.append(blk)}
+    row.append(nm,el('span','num am',fmt(it.amount)));
+    row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label',nice(it.date)+' · '+fmt(it.amount));
+    const go=()=>openAct('exp',{...it});
+    row.onclick=go;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
+    rb.append(row)});
+  $('tgErr').textContent='';
+  $('tgDel').textContent='مسح البند';tgSure=false;
+  tgRen=false;$('tgRenameBox').hidden=true;
+  const none=!st.name;
+  $('tgAdd').hidden=none||ro;$('tgRename').hidden=none||ro;$('tgDel').hidden=none||ro;
+}
+function openTag(name){
+  if(!ready)return;
+  tgName=tagKey(name);tgSure=false;tgRen=false;
+  drawTag();$('tagDlg').showModal();
+  if(col&&!busy)fresh_().then(()=>{if($('tagDlg').open)drawTag()});
+}
+async function mapTag(from,to){
+  const f=tagKey(from),t=tagKey(to),dates=[];
+  days.forEach(d=>{if(d&&(d.expenses||[]).some(e=>expTag(e)===f))dates.push(d.date)});
+  let done=0,fail=0;
+  for(const date of dates){
+    const cur=days.get(date);if(!cur)continue;
+    const ex=(cur.expenses||[]).map(e=>{
+      if(expTag(e)!==f)return e;
+      if(!t){const c={...e};delete c.tag;return c}
+      return {...e,tag:t}});
+    const doc={...cur,areas:aList(cur),expenses:ex};
+    try{await write(date,doc,cur.rev||0);done++}catch(e){fail++}
+  }
+  tagSave([...tagStore().filter(x=>x!==f),...(t?[t]:[])]);
+  return {ok:fail===0,done,fail,msg:fail?('اتعدل في '+done+' يوم، وفشل في '+fail+'. جرب تاني.'):''};
+}
+$('newTag').onclick=()=>{if(ro)return;$('ntag').value='';$('ntagErr').textContent='';$('newTagDlg').showModal();$('ntag').focus()};
+$('newTagForm').onsubmit=e=>{e.preventDefault();
+  const n=tagKey($('ntag').value);
+  if(!n){$('ntagErr').textContent='اكتب اسم البند';return}
+  if(tagNames().includes(n)){$('ntagErr').textContent='فيه بند بالاسم ده بالفعل';return}
+  tagAdd(n);$('newTagDlg').close();drawTags();toast('اتضاف البند ✓')};
+$('tgAdd').onclick=()=>{if(!tgName||ro)return;openQuick('exp',today(),tgName)};
+$('tgRename').onclick=()=>{tgRen=!tgRen;$('tgRenameBox').hidden=!tgRen;if(tgRen){$('tgNewName').value=tgName;$('tgErr').textContent='';$('tgNewName').focus()}};
+$('tgRenameCancel').onclick=()=>{tgRen=false;$('tgRenameBox').hidden=true};
+$('tgRenameSave').onclick=async()=>{
+  const from=tgName,to=tagKey($('tgNewName').value);
+  if(!to){$('tgErr').textContent='اكتب الاسم الجديد';return}
+  if(to===from){$('tgErr').textContent='ده نفس الاسم';return}
+  if(tagNames().includes(to)){$('tgErr').textContent='فيه بند بالاسم ده بالفعل';return}
+  if(busy)return;
+  const r=await mapTag(from,to);
+  if(!r.ok){$('tgErr').textContent=r.msg;return}
+  tgName=to;tgRen=false;$('tgRenameBox').hidden=true;drawTags();drawTag();toast('اتغير الاسم ✓');
+};
+$('tgDel').onclick=async()=>{
+  const n=tgName;if(!n||ro||busy)return;
+  if(!tgSure){tgSure=true;$('tgDel').textContent='دوس تاني للتأكيد';return}
+  const r=await mapTag(n,'');
+  tgSure=false;$('tgDel').textContent='مسح البند';
+  if(!r.ok){$('tgErr').textContent=r.msg;return}
+  $('tagDlg').close();drawTags();toast('اتمسح البند، والمصاريف فضلت زي ما هي');
+};
+$('tagDlg').addEventListener('close',()=>{tgSure=false;tgRen=false;tgName=null});
 
 const lastBk=()=>{try{return localStorage.getItem('center-lastbk')}catch(e){return null}};
 function bkInfo(){const t=lastBk();$('bkInfo').textContent=(col?'بياناتك متسجلة على حسابك. ':'بياناتك على الجهاز ده بس، فنزّل نسخة كل فترة. ')+(t?'آخر نسخة: '+new Date(t).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long'}):'لسه ما نزّلتش نسخة.')}
@@ -758,6 +945,7 @@ function cleanDay(d){
     if(!rr.every(x=>x&&okAmt(x.amount)&&x.amount>0&&x.amount<=MAXN&&validDate(x.date)))return null;
     if(sum(rr)>Number(e.amount)+.001)return null;
     const o={amount:r2(e.amount),label:tx(e.label,200),from:e.from==='voda'?'voda':'cash'};
+    const tg=tagKey(e.tag);if(tg)o.tag=tg;
     if(rr.length)o.refunds=rr.map(x=>({amount:r2(x.amount),date:x.date,from:x.from==='voda'?'voda':'cash',note:tx(x.note,200)}));
     exClean.push(o)}
   return {date:d.date,total:r2(d.total),voda:r2(d.voda),areas:ar.map(e=>({amount:r2(e.amount),voda:r2(e.voda),label:tx(e.label,200)})),expenses:exClean,received:rc.map(r=>({amount:r2(r.amount),date:r.date})),note:tx(d.note,500)};
