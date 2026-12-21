@@ -19,7 +19,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#141311;--card:#1c1b19;--ink:#ece9e4;--mut:#a39e96;--line:#2f2d29;--acc:#9fb5aa;--acc2:#252b28;--cash:#6fbf97;--cash2:#18261f;--voda:#f0a074;--voda2:#2c1d14;--on:#141311;--sh:none;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#141311;--card:#1c1b19;--ink:#ece9e4;--mut:#a39e96;--line:#2f2d29;--acc:#9fb5aa;--acc2:#252b28;--cash:#6fbf97;--cash2:#18261f;--voda:#f0a074;--voda2:#2c1d14;--on:#141311;--sh:none;color-scheme:dark}
 :root[data-theme=light]{color-scheme:light}
-.ro .dock1,.ro .got,.ro #imp,.ro #save,.ro #del,.ro #acEdit,.ro #acDel,.ro #acRefund,.ro #iSave,.ro #rfSave,.ro #eList button,.ro #aListBox button,.ro #recs button{display:none!important}
+.ro .dock1,.ro .got,.ro #imp,.ro #save,.ro #del,.ro #acEdit,.ro #acDel,.ro #acRefund,.ro #iSave,.ro #rfSave,.ro #tgRefund,.ro #trSave,.ro #eList button,.ro #aListBox button,.ro #recs button{display:none!important}
 .ro dialog input:disabled{opacity:1;-webkit-text-fill-color:var(--ink)}
 #vlist{display:flex;flex-direction:column;gap:6px;margin-top:8px}#vlist div{display:flex;justify-content:space-between;align-items:center;gap:8px;direction:ltr}
 .tgl{position:absolute;top:14px;left:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;padding:0}
@@ -128,6 +128,8 @@ input,select{width:100%;font:500 17px 'IBM Plex Sans Arabic',Tahoma,sans-serif;p
 .tagx b{font-size:15px;font-weight:600}
 .tagx .am{font-family:'Alexandria',Tahoma,sans-serif;font-weight:800;font-size:18px;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
 .tagx.none{border-inline-start-color:var(--line)}
+.tagx .refsum{font-size:12px;font-weight:600;color:var(--mut);margin-top:2px}
+.tagx .refsum .num{color:var(--cash);font-weight:700}
 .tagx.none b{color:var(--mut)}
 .tgmon{margin:16px 0 2px;font-size:12.5px;font-weight:600;color:var(--mut);display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:4px}
 .badge.tg{background:var(--acc2);color:var(--acc)}
@@ -143,6 +145,25 @@ tfoot td{font-weight:700;font-size:14px;border:0}
 .toast{position:fixed;inset:auto 16px calc(140px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;text-align:center;font-weight:600;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:420px;margin:auto}.toast.show{opacity:1}
 .safe{margin-top:28px;padding:16px;background:var(--card);border-radius:16px;box-shadow:var(--sh)}.safe h2{margin:0 0 6px}.safe p{margin:0 0 12px;color:var(--mut);font-size:13px}
 .login p{color:var(--mut);margin:4px 0 0;font-size:13.5px}
+.badge.out{background:var(--acc2);color:var(--acc)}
+.badge.in{background:var(--cash2);color:var(--cash)}
+.tsum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.tsum>div{background:var(--acc2);border-radius:14px;padding:10px 12px;min-width:0}
+.tsum small{display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin:0}
+.tsum .num{display:block;font-family:'Alexandria',Tahoma,sans-serif;font-size:17px;font-weight:800;margin-top:2px;overflow-wrap:anywhere}
+.tsum>div.back{background:var(--cash2)}.tsum>div.back .num{color:var(--cash)}
+.tsum>div.left{background:var(--voda2)}.tsum>div.left .num{color:var(--voda)}
+.tgrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.tgrow:last-child{border-bottom:0}
+.tgrow.exp{cursor:pointer}.tgrow.exp:active{opacity:.6}
+.tgrow .nm{min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:14px}
+.tgrow .nm>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tgrow .nm small{font-size:11.5px;font-weight:600;color:var(--mut);margin-top:2px}
+.tgrow .am{font-family:'Alexandria',Tahoma,sans-serif;font-weight:800;font-size:15px;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.tgrow .am.in{color:var(--cash)}
+.tgrow .end{display:flex;align-items:center;gap:8px}
+.tgrow .x{min-height:32px;padding:4px 12px;font-size:12px;background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.lrow.in,.lrow.in .am{color:var(--cash)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -289,7 +310,7 @@ tfoot td{font-weight:700;font-size:14px;border:0}
 
 <dialog id="tagDlg" dir="rtl"><div class="sheet">
   <strong id="tgTitle">البند</strong>
-  <div class="acinfo" id="tgInfo"></div>
+  <div class="tsum" id="tgSum"></div>
   <small id="tgSub"></small>
   <div id="tgRows"></div>
   <div class="err" id="tgErr" role="alert"></div>
@@ -297,7 +318,19 @@ tfoot td{font-weight:700;font-size:14px;border:0}
     <label for="tgNewName">الاسم الجديد للبند</label><input id="tgNewName" maxlength="60" autocomplete="off">
     <div class="acts2" style="margin-top:8px"><button class="primary" type="button" id="tgRenameSave">احفظ الاسم</button><button type="button" id="tgRenameCancel">إلغاء</button></div>
   </div>
-  </div><div class="foot"><div class="stack"><button class="primary" type="button" id="tgAdd">+ سجل مصروف هنا</button><div class="acts2"><button type="button" id="tgRename">تغيير الاسم</button><button class="danger" type="button" id="tgDel">مسح البند</button></div><button type="button" data-close>قفل</button></div></div></dialog>
+  </div><div class="foot"><div class="stack"><button class="primary" type="button" id="tgRefund">رجع منه</button><button type="button" id="tgAdd">+ سجل مصروف هنا</button><div class="acts2"><button type="button" id="tgRename">تغيير الاسم</button><button class="danger" type="button" id="tgDel">مسح البند</button></div><button type="button" data-close>قفل</button></div></div></dialog>
+
+<dialog id="tgRefDlg" dir="rtl"><form id="tgRefForm" novalidate><div class="sheet">
+  <strong id="trTitle">رجع منه</strong>
+  <div class="live" id="trInfo"></div>
+  <label for="tramt">المبلغ اللي رجع</label><input id="tramt" inputmode="decimal" placeholder="0">
+  <label for="trdate">تاريخ الرجوع</label><input type="date" id="trdate">
+  <label for="trfrom">رجع على إيه</label><select id="trfrom"><option value="cash">النقدي</option><option value="voda">فودافون كاش</option></select>
+  <label for="trnote">ملاحظة (اختياري)</label><input id="trnote" maxlength="200">
+  <div class="live" id="trLive"></div>
+  <div class="err" id="trErr" role="alert"></div>
+  </div><div class="foot"><div class="acts"><button class="primary" id="trSave">احفظ الرجوع</button><button type="button" data-close>إلغاء</button></div></div>
+</form></dialog>
 
 <dialog id="newTagDlg" dir="rtl"><form id="newTagForm" novalidate><div class="sheet">
   <strong>بند جديد</strong>
@@ -320,7 +353,8 @@ const sum=(a,f)=>(a||[]).reduce((t,x)=>t+(f?f(x):x.amount),0);
 const aList=d=>Array.isArray(d.areas)?d.areas:(d.areas&&d.areas.total?[{amount:d.areas.total,voda:d.areas.voda||0,label:''}]:[]);
 const aT=d=>sum(aList(d));
 const refList=e=>Array.isArray(e&&e.refunds)?e.refunds:[];
-const refAll=d=>(d.expenses||[]).flatMap(refList);
+const drefList=d=>Array.isArray(d&&d.refunds)?d.refunds:[];
+const refAll=d=>[...(d.expenses||[]).flatMap(refList),...drefList(d)];
 function calc(d){
   const ex=d.expenses||[],rf=refAll(d),r=sum(d.received);
   const rfc=sum(rf.filter(x=>x.from!=='voda')),rfv=sum(rf.filter(x=>x.from==='voda'));
@@ -345,15 +379,26 @@ function tagNames(){
   return [...set].sort((a,b)=>a.localeCompare(b,'ar'));
 }
 function tagStats(name){
-  const n=tagKey(name);let total=0,back=0,count=0,last='';const items=[];
+  const n=tagKey(name);let total=0,back=0,count=0,refCount=0,last='';const items=[],moves=[];
+  const push=m=>{moves.push(m);if(m.date>last)last=m.date};
   days.forEach(d=>{if(!d||!d.date)return;(d.expenses||[]).forEach((e,i)=>{
     if(expTag(e)!==n)return;
     const amt=Number(e.amount)||0;
     const rf=refList(e).map(x=>({amount:Number(x.amount)||0,date:x.date,from:x.from==='voda'?'voda':'cash',note:String(x.note||'').trim()}));
-    total+=amt;back+=sum(rf);count++;if(d.date>last)last=d.date;
-    items.push({date:d.date,amount:amt,label:String(e.label||'').trim(),voda:e.from==='voda',refunds:rf,i,tag:n})})});
+    const it={date:d.date,amount:amt,label:String(e.label||'').trim(),voda:e.from==='voda',refunds:rf,i,tag:n};
+    total+=amt;back+=sum(rf);count++;
+    items.push(it);
+    push({kind:'exp',date:d.date,amount:amt,label:it.label,voda:it.voda,item:it,o:0});
+    rf.forEach((f,rj)=>push({kind:'item',date:validDate(f.date)?f.date:d.date,amount:f.amount,from:f.from,note:f.note,day:d.date,i,j:rj,o:1}));
+  });
+  drefList(d).forEach((f,j)=>{
+    if(tagKey(f.tag)!==n)return;
+    const amt=Number(f.amount)||0;back+=amt;refCount++;
+    push({kind:'tag',date:validDate(f.date)?f.date:d.date,amount:amt,from:f.from==='voda'?'voda':'cash',note:String(f.note||'').trim(),day:d.date,j,o:2});
+  })});
+  moves.sort((a,b)=>a.date===b.date?(a.o-b.o||String(a.day||'').localeCompare(String(b.day||''))):a.date.localeCompare(b.date));
   items.sort((a,b)=>a.date===b.date?b.i-a.i:b.date.localeCompare(a.date));
-  return {name:n,total:r2(total),back:r2(back),net:r2(total-back),count,last,items};
+  return {name:n,total:r2(total),back:r2(back),net:r2(total-back),count,refCount,last,items,moves};
 }
 const monthLabel=m=>new Date(m+'-15').toLocaleDateString('ar-EG-u-nu-latn',{month:'long',year:'numeric'});
 function drawTags(){
@@ -369,8 +414,8 @@ function drawTags(){
     const card=el('div','tagx'+(r.name?'':' none')),info=el('div'),b=el('b',null,r.name||'بدون بند');
     const bits=[fmt(r.st.count)+' مصروف'];
     if(r.st.last)bits.push('آخر مرة '+nice(r.st.last));
-    if(r.st.back>0)bits.push('رجع '+fmt(r.st.back)+' · الباقي '+fmt(r.st.net));
     info.append(b,el('small',null,bits.join(' · ')));
+    if(r.st.back>0){const rl=el('div','refsum');rl.append('رجع ',money(r.st.back),' · الباقي ',money(r.st.net));info.append(rl)}
     card.append(info,el('span','am',fmt(r.st.total)));
     card.tabIndex=0;card.setAttribute('role','button');
     card.setAttribute('aria-label',(r.name||'بدون بند')+' · '+fmt(r.st.total));
@@ -405,6 +450,7 @@ function render(){
     top.append(el('strong',null,nice(d.date)),line([money(d.total),' ج.م']));
     if(aT(d)>0)ch.append(line(['سنتر ',money(d.total-aT(d))]),line(['مناطق ',money(aT(d))]));
     ch.append(line(['نقدي ',money(d.total-d.voda)]),line(['فودافون ',money(d.voda)]),line(['صادر ',money(k.out)]));
+    const dr=drefList(d);if(dr.length)ch.append(line(['رجع ',money(sum(dr))]));
     if(d.voda>0){const bd=el('span','badge'+(k.pend>0?'':' ok'),k.pend>0?'فودافون معلق':'اتستلم كله');ch.append(bd)}
     card.append(top,ch);if(d.note)card.append(el('small',null,d.note));
     card.onclick=()=>openDay(d.date);card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDay(d.date)}};list.append(card)});
@@ -413,7 +459,7 @@ function render(){
 }
 
 let received=[],expN=0,baseRev=0,recDoc=null;
-const blankDay=date=>({date,total:0,voda:0,expenses:[],areas:[],received:[],note:''});
+const blankDay=date=>({date,total:0,voda:0,expenses:[],areas:[],received:[],refunds:[],note:''});
 function recalcAreas(base,areas){
   const old=aList(base),at=r2(sum(areas)),av=r2(sum(areas,e=>e.voda));
   const center=r2((base.total||0)-sum(old)),vin=r2((base.voda||0)-sum(old,e=>e.voda));
@@ -453,20 +499,21 @@ function read(){
   const base=(editing&&days.get(editing))||{};
   const ct=num($('total').value),cv=num($('vin').value),areas=aList(base);
   return {date:$('date').value,total:r2(ct+sum(areas)),voda:r2(cv+sum(areas,e=>e.voda)),areas,
-    expenses:base.expenses||[],received:base.received||[],note:$('note').value.trim()};
+    expenses:base.expenses||[],received:base.received||[],refunds:base.refunds||[],note:$('note').value.trim()};
 }
 function problem(d){
-  const big=[d.total,d.voda,...d.areas.flatMap(e=>[e.amount,e.voda]),...d.expenses.map(e=>e.amount)];
+  const big=[d.total,d.voda,...d.areas.flatMap(e=>[e.amount,e.voda]),...d.expenses.map(e=>e.amount),...drefList(d).map(e=>e.amount)];
   if(big.some(n=>n>MAXN))return'المبلغ كبير أوي';
-  if(d.expenses.length>200||d.areas.length>200)return'عدد البنود كبير أوي';
+  if(d.expenses.length>200||d.areas.length>200||drefList(d).length>200)return'عدد البنود كبير أوي';
   if(!d.date)return'اختار التاريخ';
-  if([d.total,d.voda,...d.areas.flatMap(e=>[e.amount,e.voda]),...d.expenses.map(e=>e.amount)].some(isNaN))return'اكتب المبالغ أرقام بس (بحد أقصى خانتين بعد العلامة)';
+  if([d.total,d.voda,...d.areas.flatMap(e=>[e.amount,e.voda]),...d.expenses.map(e=>e.amount),...drefList(d).map(e=>e.amount)].some(isNaN))return'اكتب المبالغ أرقام بس (بحد أقصى خانتين بعد العلامة)';
   if(d.expenses.some(e=>e.amount===0))return'اكتب مبلغ لكل بند صادر أو شيل البند';
   if(d.areas.some(e=>e.amount===0))return'اكتب مبلغ لكل بند دخل مناطق أو شيل البند';
   if(d.areas.some(e=>e.voda>e.amount))return'فودافون بند المناطق أكبر من مبلغه';
   if(r2(d.voda-sum(d.areas,e=>e.voda))>r2(d.total-aT(d)))return'فودافون السنتر أكبر من دخل السنتر';
   if(calc(d).pend<0)return'الفودافون المستلم والمصروف منه أكتر من فودافون اليوم';
-  if(!d.total&&!d.expenses.length)return'اكتب اليومية أو بند صادر';
+  if(!d.total&&!d.expenses.length&&!drefList(d).length)return'اكتب اليومية أو بند صادر';
+  if(drefList(d).some(x=>!tagKey(x.tag)))return'اختار البند اللي رجع منه';
   const rfs=refAll(d);
   if(rfs.some(x=>!x||typeof x.amount!=='number'||!isFinite(x.amount)||x.amount<=0))return'اكتب مبلغ للراجع أكبر من صفر';
   if(rfs.some(x=>x.amount>MAXN))return'مبلغ الرجوع كبير أوي';
@@ -539,7 +586,12 @@ function collect(kind,from,to){
     const arr=kind==='exp'?(d.expenses||[]):aList(d);
     (arr||[]).forEach((it,i)=>{if(!it)return;
       const rf=kind==='exp'?refList(it).map(x=>({amount:Number(x.amount)||0,date:x.date,from:x.from==='voda'?'voda':'cash',note:String(x.note||'').trim()})):[];
-      out.push({date:d.date,amount:Number(it.amount)||0,label:String(it.label||'').trim(),voda:kind==='exp'?it.from==='voda':!!(it.voda>0),refunds:rf,tag:kind==='exp'?expTag(it):'',i})})});
+      out.push({date:d.date,amount:Number(it.amount)||0,label:String(it.label||'').trim(),voda:kind==='exp'?it.from==='voda':!!(it.voda>0),refunds:rf,tag:kind==='exp'?expTag(it):'',i})});
+    if(kind==='exp')drefList(d).forEach((f,j)=>{
+      const dt=validDate(f.date)?f.date:d.date;
+      if(from&&dt<from)return;if(to&&dt>to)return;
+      out.push({date:dt,amount:Number(f.amount)||0,label:String(f.note||'').trim(),voda:f.from==='voda',refunds:[],tag:tagKey(f.tag),i:9999,ref:{day:d.date,j}})});
+  });
   out.sort((a,b)=>a.date===b.date?a.i-b.i:b.date.localeCompare(a.date));
   return out;
 }
@@ -550,6 +602,15 @@ function drawList(){
   const rows=bad?[]:collect(lKind,lFrom,lTo);
   if(!rows.length)box.append(el('div','empty',bad?'تاريخ «من» بعد تاريخ «لـ».':'مفيش حاجة في الفترة دي.'));
   rows.forEach(r=>{
+    if(r.ref){
+      const row=el('div','lrow in'),nm=el('div','nm'),hd=el('div');
+      hd.append(el('span','badge in','رجع'));
+      if(r.tag)hd.append(el('span','badge tg',r.tag));
+      if(r.voda)hd.append(el('span','badge','فودافون'));
+      nm.append(hd,el('small',null,nice(r.date)+(r.label?' · '+r.label:'')));
+      row.append(nm,el('span','num am',fmt(r.amount)));
+      box.append(row);return;
+    }
     const row=el('div','lrow'),nm=el('div','nm'),hd=el('div');
     hd.append(el('span',null,r.label||(lKind==='exp'?'صادر من غير بيان':'من غير ملاحظة')));
     if(r.voda)hd.append(el('span','badge','فودافون'));
@@ -568,13 +629,14 @@ function drawList(){
     const go=()=>openAct(lKind,r);
     row.onclick=go;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
     box.append(row)});
-  const gross=r2(rows.reduce((t,r)=>t+r.amount,0));
-  const back=r2(rows.reduce((t,r)=>t+(r.refunds||[]).reduce((a,f)=>a+f.amount,0),0));
+  const gross=r2(rows.reduce((t,r)=>t+(r.ref?0:r.amount),0));
+  const back=r2(rows.reduce((t,r)=>t+(r.ref?r.amount:(r.refunds||[]).reduce((a,f)=>a+f.amount,0)),0));
   $('lSum').textContent=fmt(gross);
   $('lGross').textContent=fmt(gross);$('lRef').textContent=fmt(back);$('lNet').textContent=fmt(r2(gross-back));
   const isExp=lKind==='exp';
   $('lThree').hidden=!isExp;$('lSumBox').hidden=isExp;
-  $('lCount').textContent=rows.length?fmt(rows.length)+' بند':'';
+  const cnt=rows.filter(r=>!r.ref).length;
+  $('lCount').textContent=cnt?fmt(cnt)+' بند':'';
 }
 function setRange(mode){
   const t=today().slice(0,7);
@@ -670,7 +732,7 @@ function areaDoc(r,a,v,label){
   arr[r.i]={...arr[r.i],amount:a,voda:v,label};
   return recalcAreas(d,arr);
 }
-const emptyDoc=d=>!d.total&&!d.voda&&!aT(d)&&!(d.expenses||[]).length&&!(d.received||[]).length;
+const emptyDoc=d=>!d.total&&!d.voda&&!aT(d)&&!(d.expenses||[]).length&&!(d.received||[]).length&&!drefList(d).length;
 function itemDoc(){
   const r=editingItem;if(!r)return null;
   const a=num($('iamt').value);if(!(a>0)||a>MAXN)return null;
@@ -830,56 +892,143 @@ $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
 render();
 
 // ---- شاشة البند ----
-let tgName=null,tgSure=false,tgRen=false;
+let tgName=null,tgSure=false,tgRen=false,tgRefDel=null;
 function drawTag(){
   if(tgName===null)return;
-  const st=tagStats(tgName),box=$('tgInfo');
+  const st=tagStats(tgName);
   $('tgTitle').textContent=st.name||'بدون بند';
-  box.replaceChildren(el('div','nm','إجمالي الصادر'),el('span','am',fmt(st.total)));
-  const sub=[fmt(st.count)+' مصروف'];
-  if(st.last)sub.push('آخر مرة '+nice(st.last));
-  if(st.back>0)sub.push('رجع '+fmt(st.back)+' · الباقي '+fmt(st.net));
-  $('tgSub').textContent=sub.join(' · ');
+  const cell=(cls,lab,val)=>{const b=el('div',cls);b.append(el('small',null,lab),money(val));return b};
+  $('tgSum').replaceChildren(cell('','خد',st.total),cell('back','رجع',st.back),cell('left','الباقي',st.net));
+  const sub=[];
+  if(st.count)sub.push(fmt(st.count)+' مصروف');
+  if(st.refCount)sub.push(fmt(st.refCount)+' رجوع');
+  if(st.last)sub.push('آخر حركة '+nice(st.last));
+  $('tgSub').textContent=sub.join(' · ')||'لسه مفيش حركات';
   const rb=$('tgRows');rb.replaceChildren();
-  if(!st.items.length)rb.append(el('div','empty','مفيش مصاريف على البند ده لسه.'));
-  let cur='';
-  st.items.forEach(it=>{
-    const mk=it.date.slice(0,7);
-    if(mk!==cur){cur=mk;
-      const msum=r2(st.items.reduce((t,x)=>t+(x.date.slice(0,7)===mk?x.amount:0),0));
-      const h=el('div','tgmon');h.append(el('span',null,monthLabel(mk)),el('span','num',fmt(msum)));rb.append(h)}
-    const row=el('div','lrow'),nm=el('div','nm'),d=el('div');
-    d.append(el('span',null,it.label||'صادر من غير بيان'));
-    if(it.voda)d.append(el('span','badge','فودافون'));
-    nm.append(d,el('small',null,nice(it.date)));
-    if(it.refunds.length){
-      const blk=el('div','lrefs');
-      it.refunds.forEach(f=>{
-        const ln=el('div','rf');
-        ln.append(line(['رجع ',money(f.amount),' · ',(f.from==='voda'?'فودافون كاش':'نقدي'),' · ',nice(f.date)]));
-        if(f.note)ln.append(el('span',null,' · '+f.note));
-        blk.append(ln)});
-      nm.append(blk)}
-    row.append(nm,el('span','num am',fmt(it.amount)));
-    row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label',nice(it.date)+' · '+fmt(it.amount));
-    const go=()=>openAct('exp',{...it});
-    row.onclick=go;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
-    rb.append(row)});
+  if(!st.moves.length)rb.append(el('div','empty','مفيش حركات على البند ده لسه. سجل مصروف أو رجوع.'));
+  let cur='',bal=0;
+  st.moves.forEach(m=>{
+    const mk=m.date.slice(0,7);
+    if(mk!==cur){cur=mk;const h=el('div','tgmon'),mo=st.moves.filter(x=>x.date.slice(0,7)===mk),sp=el('span');
+      sp.append('خد ',money(sum(mo.filter(x=>x.kind==='exp'))),' · رجع ',money(sum(mo.filter(x=>x.kind!=='exp'))));
+      h.append(el('span',null,monthLabel(mk)),sp);rb.append(h)}
+    bal=r2(bal+(m.kind==='exp'?m.amount:-m.amount));
+    const row=el('div','tgrow'+(m.kind==='exp'?' exp':'')),nm=el('div','nm'),top=el('div');
+    top.append(el('span','badge '+(m.kind==='exp'?'out':'in'),m.kind==='exp'?'خد':'رجع'));
+    if(m.kind==='exp'){
+      top.append(el('span',null,m.label||'صادر من غير بيان'));
+      if(m.voda)top.append(el('span','badge','فودافون'));
+    }else{
+      top.append(el('span',null,m.note||(m.kind==='item'?'رجوع على مصروف':'رجوع')));
+    }
+    const sm=el('small');
+    sm.append(nice(m.date));
+    if(m.kind!=='exp')sm.append(' · ',m.from==='voda'?'فودافون كاش':'نقدي');
+    sm.append(' · الباقي ',money(bal));
+    nm.append(top,sm);
+    const end=el('div','end');
+    end.append(el('span','am'+(m.kind==='exp'?'':' in'),fmt(m.amount)));
+    if(m.kind!=='exp'&&!ro){
+      const key=m.kind+':'+m.day+':'+(m.kind==='item'?m.i+':'+m.j:m.j);
+      const b=el('button','x',tgRefDel===key?'تأكيد؟':'شيل');b.type='button';
+      b.onclick=async()=>{
+        if(tgRefDel!==key){tgRefDel=key;drawTag();return}
+        tgRefDel=null;
+        if(busy)return;
+        const cur2=days.get(m.day);if(!cur2){$('tgErr').textContent='اتغير، اقفل وافتح تاني';return}
+        let doc=null;
+        if(m.kind==='tag'){
+          const arr=drefList(cur2);if(!arr[m.j]){$('tgErr').textContent='اتغير، اقفل وافتح تاني';return}
+          doc={...cur2,areas:aList(cur2),refunds:arr.filter((_,k)=>k!==m.j)};
+        }else{
+          const arr=[...(cur2.expenses||[])],e2=arr[m.i];
+          if(!e2||!refList(e2)[m.j]){$('tgErr').textContent='اتغير، اقفل وافتح تاني';return}
+          const keep=refList(e2).filter((_,k)=>k!==m.j),e3={...e2};
+          if(keep.length)e3.refunds=keep;else delete e3.refunds;
+          arr[m.i]=e3;
+          doc={...cur2,areas:aList(cur2),expenses:arr};
+        }
+        const pr=problem(doc);if(pr){$('tgErr').textContent=pr;return}
+        const ok=await saveQuick(m.day,doc,$('tgErr'));
+        if(!ok)return;
+        toast('اتشال ✓');drawTags();drawTag();
+      };
+      end.append(b);
+    }
+    row.append(nm,end);
+    if(m.kind==='exp'){
+      row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label',nice(m.date)+' · '+fmt(m.amount));
+      const go=()=>openAct('exp',{...m.item});
+      row.onclick=go;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
+    }
+    rb.append(row);
+  });
   $('tgErr').textContent='';
   $('tgDel').textContent='مسح البند';tgSure=false;
   tgRen=false;$('tgRenameBox').hidden=true;
   const none=!st.name;
+  $('tgRefund').hidden=none||ro;
   $('tgAdd').hidden=none||ro;$('tgRename').hidden=none||ro;$('tgDel').hidden=none||ro;
 }
 function openTag(name){
   if(!ready)return;
-  tgName=tagKey(name);tgSure=false;tgRen=false;
+  tgName=tagKey(name);tgSure=false;tgRen=false;tgRefDel=null;
   drawTag();$('tagDlg').showModal();
   if(col&&!busy)fresh_().then(()=>{if($('tagDlg').open)drawTag()});
 }
+
+// ---- الرجوع على البند نفسه (وارد في يوم الرجوع) ----
+let tgRefTag=null;
+function tgRefDoc(){
+  const t=tgRefTag;if(!t)return null;
+  const a=num($('tramt').value);if(!(a>0))return null;
+  const date=$('trdate').value;if(!validDate(date))return null;
+  const base=days.get(date)||blankDay(date);
+  const f={tag:t,amount:a,date,from:$('trfrom').value==='voda'?'voda':'cash',note:$('trnote').value.trim()};
+  return {...base,date,areas:aList(base),expenses:base.expenses||[],received:base.received||[],refunds:[...drefList(base),f]};
+}
+function trLive(){
+  const box=$('trLive'),d=tgRefDoc();
+  if(!d){box.textContent='اكتب المبلغ والتاريخ عشان تشوف أثر الرجوع على اليوم';return}
+  const k=calc(d);
+  if([k.cash,k.pend].some(isNaN)){box.textContent='اكتب المبالغ أرقام بس';return}
+  box.replaceChildren(line(['يوم ',nice(d.date),' · نقدي ',money(k.cash)]),el('br'),line(['فودافون كاش: ',money(k.pend)]));
+}
+$('tgRefund').onclick=()=>{
+  if(!tgName||ro||busy)return;
+  const st=tagStats(tgName);
+  if(!st.name)return;
+  if(!(st.net>0)){toast('مفيش باقي في البند ده عشان ترجّع منه');$('tgErr').textContent='الباقي في البند صفر، فمفيش حاجة ترجع.';return}
+  tgRefTag=st.name;
+  $('trTitle').textContent='رجع من '+st.name;
+  $('trInfo').replaceChildren(line(['خد ',money(st.total),' ج.م · رجع ',money(st.back),' ج.م']),el('br'),line(['الباقي فيه ',money(st.net),' ج.م']));
+  $('tramt').value='';$('trdate').value=today();$('trfrom').value='cash';$('trnote').value='';
+  $('trErr').textContent='';trLive();
+  $('tgRefDlg').showModal();
+};
+$('tgRefForm').oninput=trLive;
+$('tgRefForm').onsubmit=async e=>{
+  e.preventDefault();
+  const t=tgRefTag;if(!t||busy)return;
+  const a=num($('tramt').value);
+  if(isNaN(a)||!(a>0)){$('trErr').textContent='اكتب مبلغ أكبر من صفر';return}
+  if(a>MAXN){$('trErr').textContent='المبلغ كبير أوي';return}
+  const date=$('trdate').value;
+  if(!validDate(date)){$('trErr').textContent='اختار تاريخ الرجوع';return}
+  const st=tagStats(t);
+  if(a>r2(st.net)+.001){$('trErr').textContent='الراجع أكبر من الباقي في البند ('+fmt(st.net)+' ج.م)';return}
+  const doc=tgRefDoc();
+  if(!doc){$('trErr').textContent='مش قادر أجهز الرجوع، جرب تاني.';return}
+  const pr=problem(doc);if(pr){$('trErr').textContent=pr;return}
+  const ok=await saveQuick(date,doc,$('trErr'));
+  if(!ok)return;
+  $('tgRefDlg').close();
+  toast('اتسجل الرجوع ✓');
+  drawTags();drawTag();
+};
 async function mapTag(from,to){
   const f=tagKey(from),t=tagKey(to),dates=[];
-  days.forEach(d=>{if(d&&(d.expenses||[]).some(e=>expTag(e)===f))dates.push(d.date)});
+  days.forEach(d=>{if(!d)return;if((d.expenses||[]).some(e=>expTag(e)===f)||drefList(d).some(x=>tagKey(x.tag)===f))dates.push(d.date)});
   let done=0,fail=0;
   for(const date of dates){
     const cur=days.get(date);if(!cur)continue;
@@ -888,6 +1037,7 @@ async function mapTag(from,to){
       if(!t){const c={...e};delete c.tag;return c}
       return {...e,tag:t}});
     const doc={...cur,areas:aList(cur),expenses:ex};
+    if(drefList(cur).length)doc.refunds=drefList(cur).map(x=>tagKey(x.tag)===f?{...x,tag:t}:x);
     try{await write(date,doc,cur.rev||0);done++}catch(e){fail++}
   }
   tagSave([...tagStore().filter(x=>x!==f),...(t?[t]:[])]);
@@ -914,6 +1064,8 @@ $('tgRenameSave').onclick=async()=>{
 };
 $('tgDel').onclick=async()=>{
   const n=tgName;if(!n||ro||busy)return;
+  const st=tagStats(n);
+  if(st.refCount){$('tgErr').textContent=st.refCount===1?'فيه رجوع متسجل على البند ده. امسحه الأول من القايمة فوق.':'فيه '+fmt(st.refCount)+' رجوع متسجلين على البند ده. امسحهم الأول من القايمة فوق.';return}
   if(!tgSure){tgSure=true;$('tgDel').textContent='دوس تاني للتأكيد';return}
   const r=await mapTag(n,'');
   tgSure=false;$('tgDel').textContent='مسح البند';
@@ -933,11 +1085,12 @@ const MAXN=1e9,tx=(v,n)=>String(v||'').slice(0,n);
 function validDate(x){if(!/^\d{4}-\d{2}-\d{2}$/.test(x))return false;const t=new Date(x+'T12:00Z');return !isNaN(t)&&t.toISOString().slice(0,10)===x}
 function cleanDay(d){
   if(!d||!validDate(d.date)||!okAmt(d.total)||!okAmt(d.voda)||d.voda>d.total||d.total>MAXN)return null;
-  const ex=d.expenses===undefined?[]:d.expenses,rc=d.received===undefined?[]:d.received,ar=aList(d);
-  if(!Array.isArray(ex)||!Array.isArray(rc)||!ex.every(e=>e&&okAmt(e.amount)))return null;
+  const ex=d.expenses===undefined?[]:d.expenses,rc=d.received===undefined?[]:d.received,ar=aList(d),drf=d.refunds===undefined?[]:d.refunds;
+  if(!Array.isArray(ex)||!Array.isArray(rc)||!Array.isArray(drf)||!ex.every(e=>e&&okAmt(e.amount)))return null;
   if(!rc.every(r=>r&&okAmt(r.amount)&&validDate(r.date)))return null;
+  if(!drf.every(x=>x&&okAmt(x.amount)&&x.amount>0&&x.amount<=MAXN&&validDate(x.date)&&tagKey(x.tag)))return null;
   if(!ar.every(e=>e&&okAmt(e.amount)&&okAmt(e.voda)&&e.voda<=e.amount&&e.amount<=MAXN))return null;
-  if(ex.length>200||rc.length>200||ar.length>200||sum(ar)>d.total+.001||sum(ar,e=>e.voda)>d.voda+.001||ex.some(e=>e.amount>MAXN))return null;
+  if(ex.length>200||rc.length>200||ar.length>200||drf.length>200||sum(ar)>d.total+.001||sum(ar,e=>e.voda)>d.voda+.001||ex.some(e=>e.amount>MAXN))return null;
   const exClean=[];
   for(const e of ex){
     if(e.refunds!==undefined&&!Array.isArray(e.refunds))return null;
@@ -948,7 +1101,9 @@ function cleanDay(d){
     const tg=tagKey(e.tag);if(tg)o.tag=tg;
     if(rr.length)o.refunds=rr.map(x=>({amount:r2(x.amount),date:x.date,from:x.from==='voda'?'voda':'cash',note:tx(x.note,200)}));
     exClean.push(o)}
-  return {date:d.date,total:r2(d.total),voda:r2(d.voda),areas:ar.map(e=>({amount:r2(e.amount),voda:r2(e.voda),label:tx(e.label,200)})),expenses:exClean,received:rc.map(r=>({amount:r2(r.amount),date:r.date})),note:tx(d.note,500)};
+  const out={date:d.date,total:r2(d.total),voda:r2(d.voda),areas:ar.map(e=>({amount:r2(e.amount),voda:r2(e.voda),label:tx(e.label,200)})),expenses:exClean,received:rc.map(r=>({amount:r2(r.amount),date:r.date})),note:tx(d.note,500)};
+  if(drf.length)out.refunds=drf.map(x=>({tag:tagKey(x.tag),amount:r2(x.amount),date:x.date,from:x.from==='voda'?'voda':'cash',note:tx(x.note,200)}));
+  return out;
 }
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f||!ready||ro)return;
   try{const raw=JSON.parse(await f.text());
